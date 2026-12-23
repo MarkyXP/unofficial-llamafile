@@ -41,8 +41,9 @@ alongside the binary. Generate and check them here:
 ```sh
 sha256sum "$FULL" > "$FULL.sha256"
 sha256sum "$THIN" > "$THIN.sha256"
-sha256sum -c "$FULL.sha256"
-sha256sum -c "$THIN.sha256"
+sha256sum "$TTS" > "$TTS.sha256"
+sha256sum "$TTS_THIN" > "$TTS_THIN.sha256"
+sha256sum -c "$FULL.sha256" "$THIN.sha256" "$TTS.sha256" "$TTS_THIN.sha256"
 ```
 
 `sha256sum -c` expects the binary in the same directory as the `.sha256` file.
@@ -64,8 +65,10 @@ Published releases and their direct asset URLs (`https://github.com/MarkyXP/unof
   legacy Inkling 2 loop support.
 - **llamacpp-1.2.0** (0.10.8): `llamafile-0.10.8-llamacpp-1.2.0`,
   `llamafile-0.10.8-llamacpp-1.2.0-thin`, staged locally; not yet published.
-- **llamacpp-pr32766** (0.10.8): `llamafile-0.10.8-llamacpp-pr32766`,
-  `llamafile-0.10.8-llamacpp-pr32766-thin`, staged locally; not yet published.
+- **llamacpp-pr32766** (0.10.8, published): `llamafile-0.10.8-llamacpp-pr32766`,
+  `llamafile-0.10.8-llamacpp-pr32766-thin`,
+  `llamafile-tts-0.10.8-llamacpp-pr32766`,
+  `llamafile-tts-0.10.8-llamacpp-pr32766-thin`, plus `.sha256` companions.
   Built from [ggml-org/llama.cpp#32766](https://github.com/ggml-org/llama.cpp/pull/32766)
   head `957aeb2` (draft; includes rectangular GDN support from #32765), with
   Dory 2.0 support.
@@ -100,6 +103,14 @@ See that repo's `RELEASE.md` for full explanations; the short version is below.
    changing any header, force-rebuild the dependent objects first (see
    `RELEASE.md`); otherwise the binary has an ABI mismatch and segfaults.
 
+   Also build the TTS variant (`llamafile-tts`), which wraps llama.cpp's
+   `tools/tts/tts.cpp` with llamafile's GPU/sandbox infrastructure and is built
+   for every release:
+
+   ```sh
+   make -j"$(nproc)" 'o//llamafile/llamafile-tts'
+   ```
+
 3. **CUDA DSO.** A new llama.cpp version changes the GGML ABI, so rebuild the
    DSO; reusing an older one segfaults. CUDA 13.x rejects gcc 16, so give nvcc
    a gcc-15 bindir:
@@ -117,29 +128,38 @@ See that repo's `RELEASE.md` for full explanations; the short version is below.
    and the loader looks for). Only reuse an embedded DSO when the llama.cpp
    version is unchanged.
 
-4. **Bundle.**
+4. **Bundle.** Append the same CUDA DSO to both full binaries:
 
    ```sh
    cp o/llamafile/llamafile /tmp/llamafile-full
+   cp o/llamafile/llamafile-tts /tmp/llamafile-tts-full
    ./o/third_party/zipalign/zipalign -j0 /tmp/llamafile-full /tmp/ggmllibs/ggml-cuda.so
+   ./o/third_party/zipalign/zipalign -j0 /tmp/llamafile-tts-full /tmp/ggmllibs/ggml-cuda.so
    python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/llamafile-full'); print(z.getinfo('ggml-cuda.so').file_size)"
    ```
 
 5. **Install and checksum.** Set `VERSION` to the normalized llama.cpp version
-   from the naming section, derive the asset names, copy the full binary here as
-   `$FULL` and the thin one as `$THIN`, then generate and verify their `.sha256`
-   files. Also copy the full binary to `~/llama/llamafile/$FULL` for local runs:
+   from the naming section, derive the asset names, copy both full binaries here
+   as `$FULL` / `$TTS` and both thin ones as `$THIN` / `$TTS_THIN`, then generate
+   and verify their `.sha256` files. Also copy the standard full binary to
+   `~/llama/llamafile/$FULL` for local runs:
 
    ```sh
    VERSION=1.2.0      # example; no leading v
    LF_VERSION=0.10.8  # from llamafile/version.h
    FULL="llamafile-${LF_VERSION}-llamacpp-${VERSION}"
    THIN="${FULL}-thin"
+   TTS="llamafile-tts-${LF_VERSION}-llamacpp-${VERSION}"
+   TTS_THIN="${TTS}-thin"
    cp /tmp/llamafile-full "$FULL"
    cp /home/mark/code/llamafile/o/llamafile/llamafile "$THIN"
+   cp /tmp/llamafile-tts-full "$TTS"
+   cp /home/mark/code/llamafile/o/llamafile/llamafile-tts "$TTS_THIN"
    sha256sum "$FULL" > "$FULL.sha256"
    sha256sum "$THIN" > "$THIN.sha256"
-   sha256sum -c "$FULL.sha256" "$THIN.sha256"
+   sha256sum "$TTS" > "$TTS.sha256"
+   sha256sum "$TTS_THIN" > "$TTS_THIN.sha256"
+   sha256sum -c "$FULL.sha256" "$THIN.sha256" "$TTS.sha256" "$TTS_THIN.sha256"
    cp /tmp/llamafile-full "/home/mark/llama/llamafile/${FULL}"
    ```
 
@@ -155,7 +175,7 @@ Run `./publish.sh <version>` from this directory (e.g. `./publish.sh 1.2.0`; a
 leading `v` is stripped automatically). An optional second argument overrides
 the release notes. It pushes `main` and creates or updates the
 `llamacpp-<version>` release with the binaries and checksums derived from the
-naming convention, plus TTS assets if present. Running it with no argument
+naming convention, including the TTS full/thin assets. Running it with no argument
 republishes the existing 0.9.0, 1.0.0 and b12600 releases. A fine-grained PAT
 scoped to this repo with Contents: Read and write and Releases: Read and write
 is prompted for and should be revoked afterwards.
