@@ -51,7 +51,7 @@ sha256sum -c "$FULL.sha256" "$THIN.sha256" "$TTS.sha256" "$TTS_THIN.sha256"
 
 ## Release-specific notes
 
-Published releases and their direct asset URLs (`https://github.com/MarkyXP/unofficial-llamafile/releases/download/<tag>/<asset>`):
+Published releases and their direct asset URLs (`https://github.com/MarkyXP/unofficial-llamafile/releases/download/<tag>/<asset>`). GitHub sets `published_at` server-side and does not allow backdating it; for retroactively published builds, the original build timestamp is recorded in the release body and the annotated git tag is backdated with `GIT_COMMITTER_DATE`:
 
 - **llamacpp-0.9.0** (0.10.7): `llamafile-0.10.7-llamacpp-0.9.0`,
   `llamafile-0.10.7-llamacpp-0.9.0-thin`, plus `.sha256` companions.
@@ -62,9 +62,17 @@ Published releases and their direct asset URLs (`https://github.com/MarkyXP/unof
   Full builds bundle CUDA for sm_75/80/86/89/90/120f.
 - **llamacpp-b12600** (0.10.7): `llamafile-0.10.7-llamacpp-b12600`,
   `llamafile-0.10.7-llamacpp-b12600-thin`, plus `.sha256` companions;
-  legacy Inkling 2 loop support.
+  legacy Inkling 2 loop support. Staged locally; not published on GitHub.
+- **llamacpp-1.1.1** (0.10.8): `llamafile-0.10.8-llamacpp-1.1.1`,
+  `llamafile-0.10.8-llamacpp-1.1.1-thin`, plus `.sha256` companions.
+  Built `2026-12-12 12:11:48 +1100` (`2026-12-12T01:11:48Z`); published
+  retroactively with a backdated tag and the original build time recorded in
+  the release notes. No TTS variant.
 - **llamacpp-1.2.0** (0.10.8): `llamafile-0.10.8-llamacpp-1.2.0`,
-  `llamafile-0.10.8-llamacpp-1.2.0-thin`, staged locally; not yet published.
+  `llamafile-0.10.8-llamacpp-1.2.0-thin`, plus `.sha256` companions.
+  Built `2026-12-17 23:05:32 +1100` (`2026-12-17T12:05:32Z`); published
+  retroactively with a backdated tag and the original build time recorded in
+  the release notes. No TTS variant.
 - **llamacpp-pr32766** (0.10.8, published): `llamafile-0.10.8-llamacpp-pr32766`,
   `llamafile-0.10.8-llamacpp-pr32766-thin`,
   `llamafile-tts-0.10.8-llamacpp-pr32766`,
