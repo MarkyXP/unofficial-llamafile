@@ -73,6 +73,14 @@ Published releases and their direct asset URLs (`https://github.com/MarkyXP/unof
   Built `2026-12-17 23:05:32 +1100` (`2026-12-17T12:05:32Z`); published
   retroactively with a backdated tag and the original build time recorded in
   the release notes. No TTS variant.
+- **llamacpp-1.3.0** (0.10.8, published): `llamafile-0.10.8-llamacpp-1.3.0`,
+  `llamafile-0.10.8-llamacpp-1.3.0-thin`,
+  `llamafile-tts-0.10.8-llamacpp-1.3.0`,
+  `llamafile-tts-0.10.8-llamacpp-1.3.0-thin`, plus `.sha256` companions.
+  Rebuilt `2027-01-01` to fix the default combined TUI chat staying silent:
+  the combined-mode shutdown callback was registered on the server router path
+  instead of the instance path, so the TUI thread waited forever. No Dory 2.0
+  support; keep `llamacpp-pr32766` for Dory 2.0.
 - **llamacpp-pr32766** (0.10.8, published): `llamafile-0.10.8-llamacpp-pr32766`,
   `llamafile-0.10.8-llamacpp-pr32766-thin`,
   `llamafile-tts-0.10.8-llamacpp-pr32766`,
